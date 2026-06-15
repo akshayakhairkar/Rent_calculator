@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rent Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; }
+        .container { max-width: 400px; background: white; padding: 20px; border-radius: 8px; }
+        input { width: 90%; padding: 8px; margin: 8px 0; display: block; }
+        button { padding: 10px 15px; background: #28a745; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 20px; font-weight: bold; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Rent & Bill Calculator</h2>
+    <form id="calcForm">
+        <input type="number" id="rent" placeholder="Hostel/Flat Rent" required>
+        <input type="number" id="food" placeholder="Food Ordered Amount" required>
+        <input type="number" id="electricity_spent" placeholder="Electricity Units Spent" required>
+        <input type="number" id="charge_per_unit" placeholder="Charge Per Unit" required>
+        <input type="number" id="persons" placeholder="Number of Persons" required>
+        <button type="submit">Calculate Split</button>
+    </form>
+
+    <div class="result" id="resultBox"></div>
+</div>
+
+<script>
+document.getElementById('calcForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); // Stop page from reloading
+
+    // Collect data from inputs
+    const data = {
+        rent: document.getElementById('rent').value,
+        food: document.getElementById('food').value,
+        electricity_spent: document.getElementById('electricity_spent').value,
+        charge_per_unit: document.getElementById('charge_per_unit').value,
+        persons: document.getElementById('persons').value
+    };
+
+    // Send data to Flask backend
+    const response = await fetch('/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    
+    // Display result on the screen
+    if(response.ok) {
+        document.getElementById('resultBox').innerHTML = `
+            Total Bill: ₹${result.total_bill} <br>
+            Each Person Pays: ₹${result.each_person_pay}
+        `;
+    } else {
+        document.getElementById('resultBox').innerText = "Error calculating values.";
+    }
+});
+</script>
+
+</body>
+</html>
